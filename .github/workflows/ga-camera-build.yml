@@ -1,6 +1,12 @@
 name: GA Camera Extractor iOS
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - '.github/workflows/ga-camera-build.yml'
+      - 'GA_Camera_Extractor_V1.zip'
 
 permissions:
   contents: read
