@@ -1,0 +1,26 @@
+name: GA Camera Extractor - unsigned iOS build
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Prepare Xcode project
+        run: |
+          xcodebuild -version
+          if ! command -v xcodegen >/dev/null; then brew install xcodegen; fi
+          xcodegen generate --spec GA-Camera-Extractor-project.yml
+      - name: Build unsigned app
+        run: |
+          xcodebuild -project GACameraExtractor.xcodeproj -scheme GACameraExtractor -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY='' build
+          mkdir -p Payload
+          cp -R build/Build/Products/Release-iphoneos/GACameraExtractor.app Payload/
+          zip -qry GA-Camera-Extractor-unsigned.ipa Payload
+      - uses: actions/upload-artifact@v4
+        with:
+          name: GA-Camera-Extractor-unsigned
+          path: GA-Camera-Extractor-unsigned.ipa
