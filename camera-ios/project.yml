@@ -1,0 +1,14 @@
+name: GACamera
+targets:
+  GACamera:
+    type: application
+    platform: iOS
+    deploymentTarget: "17.0"
+    sources: [Reader.swift]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.gadental.intrinsics
+        SWIFT_VERSION: "5.0"
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_NSCameraUsageDescription: "Kamera parametrelerini okumak için izin gerekir. Görüntü kaydedilmez."
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
