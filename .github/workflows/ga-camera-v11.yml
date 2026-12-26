@@ -1,0 +1,34 @@
+name: GA Camera V1.1 unsigned build
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - GA_Camera_Engine_V11.zip
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Extract sources
+        run: |
+          test -f GA_Camera_Engine_V11.zip || { echo 'Upload GA_Camera_Engine_V11.zip first'; exit 1; }
+          mkdir -p native-v11
+          unzip -o GA_Camera_Engine_V11.zip -d native-v11
+      - name: Generate project
+        run: |
+          brew list xcodegen || brew install xcodegen
+          cd native-v11
+          xcodegen generate --spec GA-Camera-Extractor-project.yml
+      - name: Compile for iOS (unsigned)
+        run: |
+          cd native-v11
+          xcodebuild -project GACameraExtractor.xcodeproj -scheme GACameraExtractor -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build CODE_SIGNING_ALLOWED=NO build
+          ditto -c -k --keepParent build/Build/Products/Release-iphoneos/GACameraExtractor.app GA-Camera-V11-unsigned.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: GA-Camera-V11-unsigned
+          path: native-v11/GA-Camera-V11-unsigned.zip
+          if-no-files-found: error
