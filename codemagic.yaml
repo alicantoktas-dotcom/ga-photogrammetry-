@@ -1,0 +1,31 @@
+workflows:
+  ga-camera-v11-unsigned:
+    name: GA Camera V1.1 - iOS compile check
+    instance_type: mac_mini_m2
+    max_build_duration: 30
+    environment:
+      xcode: latest
+    scripts:
+      - name: Extract and generate the native project
+        script: |
+          set -euo pipefail
+          test -f GA_Camera_Engine_V11.zip
+          mkdir -p native-v11
+          unzip -o GA_Camera_Engine_V11.zip -d native-v11
+          if ! command -v xcodegen >/dev/null; then
+            brew install xcodegen
+          fi
+          cd native-v11
+          xcodegen generate --spec GA-Camera-Extractor-project.yml
+          xcodebuild -version
+          xcodebuild -list -project GACameraExtractor.xcodeproj
+      - name: Compile for physical iOS devices without signing
+        script: |
+          set -euo pipefail
+          cd native-v11
+          xcodebuild -project GACameraExtractor.xcodeproj -scheme GACameraExtractor -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build CODE_SIGNING_ALLOWED=NO build 2>&1 | tee build.log
+          test -d build/Build/Products/Release-iphoneos/GACameraExtractor.app
+          ditto -c -k --keepParent build/Build/Products/Release-iphoneos/GACameraExtractor.app GA-Camera-V11-unsigned.zip
+    artifacts:
+      - native-v11/GA-Camera-V11-unsigned.zip
+      - native-v11/build.log
